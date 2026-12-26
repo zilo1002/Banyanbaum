@@ -24,6 +24,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        globIgnores: ['toolbox/**'],
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true

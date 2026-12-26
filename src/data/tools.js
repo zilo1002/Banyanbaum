@@ -74,6 +74,17 @@
       { id: 'news-general', name: '综合资讯', icon: '🧭', type: 'dailynews', view: 'general', desc: '文学与阅读/独立开发与开源/教育与成长/思想与社会/外语学习/生活方式/经济理财' },
     ]
   },
+  {
+    id: 'toolbox',
+    name: '综合资料员工具箱',
+    icon: '🗂️',
+    color: '#7A6A53',
+    tools: [
+      { id: 'tb-excel', name: 'Excel 数据处理', icon: '📊', type: 'toolbox', view: 'excel', desc: '清洗/校验/统计/透视' },
+      { id: 'tb-word', name: 'Word 文档工具', icon: '📄', type: 'toolbox', view: 'word', desc: '文档清洗排版/分节页码' },
+      { id: 'tb-archive', name: '档案归档辅助', icon: '🗄️', type: 'toolbox', view: 'archive', desc: '正文提取著录/分类/移交清单' },
+    ]
+  },
 ]
 
 export const toolTypeMap = {
@@ -97,14 +108,15 @@ export const toolTypeMap = {
   habit: () => import('../tools/HabitTool.vue'),
   whitenoise: () => import('../tools/WhiteNoiseTool.vue'),
   pomodoro: () => import('../tools/PomodoroTool.vue'),
+  toolbox: () => import('../tools/ToolboxTool.vue'),
 }
 
 export const toolIcons = {
   rename: '📁', proofread: '📋', citation: '📑', base64: '🔐', qrcode: '📱', timer: '⏱️', random: '🎲',
-  barrage: '📢', color: '🎨', text: '📝', calc: '🧮', image: '🗜️', dailynews: '🗞️', habit: '✅', whitenoise: '🌧️', pomodoro: '🍅',
+  barrage: '📢', color: '🎨', text: '📝', calc: '🧮', image: '🗜️', dailynews: '🗞️', habit: '✅', whitenoise: '🌧️', pomodoro: '🍅', toolbox: '🗂️',
 }
 
 export const toolDescs = {
   rename: '批量重命名', proofread: '排版检查修复', citation: '参考文献管理', base64: '编解码', qrcode: '生成识别', timer: '计时器', random: '生成随机',
-  barrage: '全屏弹幕', color: '提取颜色', text: '文本处理', calc: '简单计算', image: '图片处理', dailynews: '每日时尚/AI/健康/综合资讯', habit: '每日打卡与连续天数', whitenoise: '雨声海浪助眠', pomodoro: '25 分钟专注计时',
+  barrage: '全屏弹幕', color: '提取颜色', text: '文本处理', calc: '简单计算', image: '图片处理', dailynews: '每日时尚/AI/健康/综合资讯', habit: '每日打卡与连续天数', whitenoise: '雨声海浪助眠', pomodoro: '25 分钟专注计时', toolbox: 'Excel/Word/档案处理',
 }
