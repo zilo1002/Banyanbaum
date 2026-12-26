@@ -29,9 +29,10 @@
         <label class="check"><input type="checkbox" v-model="clean.colorTitle"> 标题识别变色（含副标题）</label>
         <label>主题
           <select v-model="themeName">
-            <option value="kimi">Kimi 模式（#365F91 / #4F81BD）</option>
-            <option value="chatgpt">ChatGPT 模式（深藏青 #17365D）</option>
-            <option value="green">温室绿（站内配色）</option>
+            <option value="chatgpt">深藏青</option>
+            <option value="kimi">灰蓝</option>
+            <option value="deepblue">深蓝</option>
+            <option value="green">温室绿</option>
             <option value="custom">自由搭配</option>
           </select>
         </label>
@@ -171,6 +172,7 @@ const sections = ref([
 const THEMES = {
   chatgpt: { primary: '17365D', secondary: '2F5597', background: 'EDF3FA', text: '000000', border: '404040', zebra: 'FFFFFF', accent: '4472C4', headerFill: 'D9EAF7', headerText: '000000', headingFont: '黑体', bodyFont: '宋体' },
   kimi: { primary: '365F91', secondary: '4F81BD', background: 'EAF1F8', text: '000000', border: '4F81BD', zebra: 'FFFFFF', accent: '4F81BD', headerFill: 'D3DFEE', headerText: '000000', headingFont: '黑体', bodyFont: '宋体' },
+  deepblue: { primary: '1E40AF', secondary: '3B82F6', background: 'F3F4F6', text: '111827', border: 'E5E7EB', zebra: 'F9FAFB', accent: '2563EB', headerFill: '1E40AF', headerText: 'FFFFFF', headingFont: '黑体', bodyFont: '宋体' },
   green: { primary: '356B57', secondary: '6B8F71', background: 'EEF3EC', text: '25352A', border: 'D8E2D5', zebra: 'F4F8F2', accent: 'C1664A', headerFill: '356B57', headerText: 'FFFFFF', headingFont: '黑体', bodyFont: '宋体' },
 }
 const CUSTOM_FIELDS = [
