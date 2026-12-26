@@ -1,11 +1,11 @@
 # 🌳 Banyanbaum
 
 [![Platform](https://img.shields.io/badge/Platform-Web%20%2F%20PWA-blue)](https://zilo1002.github.io/Banyanbaum/)
-[![Version](https://img.shields.io/badge/Version-1.5.8-green)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-1.8.0-green)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Beta-orange)](#readme-version-history)
 
-> 一个像书架一样的个人工具箱：文字、图片、日常、代码与格式转换工具都在网页里，界面支持中英双语和自定义主题，每日资讯每天零点自动更新。
+> 一个像书架一样的个人工具箱：文字、图片、日常、代码、格式转换与综合资料员工具箱都在网页里，界面支持中英双语和自定义主题，每日资讯每天零点自动更新。
 
 ## 📑 目录
 
@@ -66,7 +66,7 @@
 ### 🗂️ 综合资料员工具箱
 
 - **Excel 数据处理**：数据清洗（去重/格式化/合并拆分列等）、格式校验（金额/日期/身份证手机号/跨表核对）、统计分析与透视表，处理结果与报告可导出
-- **Word 文档工具**：文档清洗排版（去符号/去空行/套主题）、分节页码（封面/目录罗马数字/正文/附录），批量生成新 docx
+- **Word 文档工具**：文档清洗排版（去符号/去空行/套主题）、分节页码（封面/目录罗马数字/正文/附录），批量生成新 docx；十套主题滑轮选择（深藏青/灰蓝/深蓝/温室绿/深海蓝政商/森林绿生态/炭黑学术三线表/曜黑创意/青绿医疗/墨绿财经，颜色与排版格式各不相同），自由搭配可调颜色/字体/字号，预览实时跟随
 - **档案归档辅助**：上传后在本机浏览器内真实提取正文（docx/xlsx/txt 直接读，PDF 读文字层、扫描件与图片走 OCR），题名/文号/日期/形成单位从正文提取、提取不到留空；自动分类、敏感信息筛查、合同/会议纪要提取、移交清单与案卷封面导出，档案列表本地持久化
 - 三个工具是站内原生工具（`src/tools/ExcelDataTool.vue`、`WordDocTool.vue`、`ArchiveTool.vue`），文件不上传服务器；原 React 版源码存档在 `toolbox-src/`
 
@@ -176,7 +176,7 @@
 | --- | --- |
 | 前端框架 | Vue 3.4、Vite 5.2、Vue Router 4.3、Pinia 2.1、vue-i18n 9.14 |
 | 网页版 | vite-plugin-pwa 0.19（PWA 与 Service Worker 离线缓存） |
-| 文档与媒体库 | docx 8.5、mammoth 1.7、qrcode-generator 2.0、gifenc 1.0、@gltf-transform 4.5.1、draco3dgltf 1.5.7 |
+| 文档与媒体库 | docx 8.5、mammoth 1.7、xlsx、pdfjs、tesseract.js（OCR）、@xenova/transformers（本地语义）、localforage、qrcode-generator 2.0、gifenc 1.0、@gltf-transform 4.5.1、draco3dgltf 1.5.7 |
 | 构建与运行环境 | Node.js 22（CI 使用版本） |
 | 定时任务 | GitHub Actions 每日抓取每日资讯（北京时间 00:00） |
 
@@ -229,6 +229,10 @@ Banyanbaum/
 <a id="readme-version-history"></a>
 
 ## 📜 版本历史
+
+### [1.8.0] - 2026-12-27
+
+- 综合资料员工具箱原生重写上线（1.7.0 起）：档案工具假功能修成真（正文提取/OCR/著录/合同会议提取），Word 十套主题滑轮+自由搭配+实时预览，实测修复滑轮漂移与预览问题
 
 ### [1.5.8] - 2026-12-26
 
@@ -378,22 +382,24 @@ Banyanbaum/
 
 ### Table of Contents
 
-- [Features](#features)
-- [Download & Installation](#download--installation)
-- [System Requirements](#system-requirements)
-- [How to Use](#how-to-use)
-- [Pricing & Ads](#pricing--ads)
-- [Privacy & Permissions](#privacy--permissions)
-- [Gestures / Shortcuts](#gestures--shortcuts)
-- [Tech Stack](#tech-stack)
-- [Local Development](#local-development)
-- [Project Structure](#project-structure)
-- [Version History](#version-history)
-- [Tips](#tips)
-- [FAQ](#faq)
-- [Security Reporting](#security-reporting)
-- [Contributing](#contributing)
-- [Feedback](#feedback)
+- [Features](#en-features)
+- [Download & Installation](#en-download)
+- [System Requirements](#en-requirements)
+- [How to Use](#en-how-to-use)
+- [Pricing & Ads](#en-pricing)
+- [Privacy & Permissions](#en-privacy)
+- [Gestures / Shortcuts](#en-gestures)
+- [Tech Stack](#en-tech-stack)
+- [Local Development](#en-local-dev)
+- [Project Structure](#en-project-structure)
+- [Version History](#en-version-history)
+- [Tips](#en-tips)
+- [FAQ](#en-faq)
+- [Security Reporting](#en-security)
+- [Contributing](#en-contributing)
+- [Feedback](#en-feedback)
+
+<a id="en-features"></a>
 
 ### Features
 
@@ -402,17 +408,24 @@ Banyanbaum/
 - **Everyday tools**: calculator (scientific mode, live exchange rates, base and color-code conversion), countdown, random number/password/lottery, handheld danmaku
 - **Code tools**: code formatting with automatic long-line splitting, JS URL conversion, batch code replacement by line number or content
 - **FormatHub**: document/office conversion (Word/Excel/TXT/MD), image conversion (JPG/PNG/WebP/GIF/SVG), ebooks (EPUB/MOBI/AZW3/PDF), data & archives (including Draco 3D compression), PDF toolbox (split/merge/watermark/encrypt), GitHub/Gitee downloads
+- **Integrated Clerk Toolbox**: Excel data processing (cleaning/validation/statistics/pivot), Word document tool (cleaning & restyling with ten themes, section page numbers), archive assistant (real in-browser text extraction incl. OCR, cataloguing from content, contract/meeting extraction, sensitive-info screening); files never leave the device
 - **Daily News**: fashion / AI / health / general, 95 subcategories, keeping only articles from the last month with full text extracted; crawled daily at 00:00 Beijing time. Tap a card to flip to the original, zoom images, save favorites locally (with custom categories), plus a weekly digest
+
+<a id="en-download"></a>
 
 ### Download & Installation
 
 - **Web**: open [https://zilo1002.github.io/Banyanbaum/](https://zilo1002.github.io/Banyanbaum/) and optionally add it to your home screen as a PWA
+
+<a id="en-requirements"></a>
 
 ### System Requirements
 
 | Platform | Minimum |
 | --- | --- |
 | Web | A device with a modern browser (installable as a PWA) |
+
+<a id="en-how-to-use"></a>
 
 ### How to Use
 
@@ -422,11 +435,15 @@ Banyanbaum/
 4. Settings: switch languages, light/dark and background, navigation-bar color, card color and glass effects; reset restores defaults. Settings, categories and favorites stay on this device only
 5. Calculator exchange rates are fetched when the tool opens, cached locally, and reused offline; built-in static rates are only used before the first successful fetch
 
+<a id="en-pricing"></a>
+
 ### Pricing & Ads
 
 - Price: Free
 - In-app purchases: None
 - Ads: None
+
+<a id="en-privacy"></a>
 
 ### Privacy & Permissions
 
@@ -469,12 +486,16 @@ Banyanbaum/
 | GitHub / Gitee APIs | Repository file and folder download tools | The repository link you enter and request metadata |
 | GitHub Actions | Scheduled daily-news crawling and web deployment (build time) | Public-source requests needed for crawling; no data collected from your device at runtime |
 
+<a id="en-gestures"></a>
+
 ### Gestures / Shortcuts
 
 | Gesture | Effect |
 | --- | --- |
 | Pull down at the top of a page | Pull-to-refresh (only when already scrolled to the top) |
 | Tap a daily news card | Flip the card to the original; tap again to flip back |
+
+<a id="en-tech-stack"></a>
 
 ### Tech Stack
 
@@ -486,6 +507,8 @@ Banyanbaum/
 | Build environment | Node.js 22 (CI) |
 | Scheduled jobs | GitHub Actions daily news crawl at 00:00 Beijing time |
 
+<a id="en-local-dev"></a>
+
 ### Local Development
 
 Requirements: Node.js 22.
@@ -496,6 +519,8 @@ Requirements: Node.js 22.
 | `npm run dev` | Start the web dev server |
 | `npm run build` | Build the web version (PWA, `dist/`) |
 | `python3 -m unittest discover -s scripts -p "test_*.py"` | Run the daily-news crawler tests |
+
+<a id="en-project-structure"></a>
 
 ### Project Structure
 
@@ -521,7 +546,13 @@ Banyanbaum/
 └── README.md
 ```
 
+<a id="en-version-history"></a>
+
 ### Version History
+
+#### [1.8.0] - 2026-12-27
+
+- Integrated Clerk Toolbox rewritten natively (since 1.7.0): archive tool fakes made real (text extraction/OCR/cataloguing/contract & meeting extraction), Word ten-theme wheel picker + custom theme + live preview, field-test fixes for wheel drift and preview
 
 #### [1.5.8] - 2026-12-26
 
@@ -607,6 +638,8 @@ Banyanbaum/
 
 See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
+<a id="en-tips"></a>
+
 ### Tips
 
 - **Uploading a folder on a phone**: some phone file pickers cannot select folders — zip the folder first when prompted
@@ -614,6 +647,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - **Network tools**: exchange rates and GitHub/Gitee downloads need a connection; converter libraries are bundled locally, so the interface and cached assets still open offline
 - **Web version looks unchanged after an update**: an installed PWA may need to be closed and reopened to pick up the latest version (service-worker cache)
 - **Formatting very large code files**: a single line of tens of thousands of bytes can freeze rendering; the tool prompts you to split lines, around 500–1000 bytes per line works well
+
+<a id="en-faq"></a>
 
 ### FAQ
 
@@ -623,13 +658,19 @@ Settings and categories stay on this device. Daily News favorites live here by d
 **Can I use it offline?**
 The interface, bundled converter libraries and cached news data open offline. Network tools such as exchange-rate fetching and GitHub/Gitee downloads need a connection; offline rates fall back to the last fetched values.
 
+<a id="en-security"></a>
+
 ### Security Reporting
 
 Please report security issues through [GitHub private vulnerability reporting](https://github.com/zilo1002/Banyanbaum/security/advisories/new) instead of public issues.
 
+<a id="en-contributing"></a>
+
 ### Contributing
 
 Forks and pull requests are welcome; please run the web build and crawler tests first (see Local Development). For new features or large changes, opening an issue to discuss first is appreciated.
+
+<a id="en-feedback"></a>
 
 ### Feedback
 
