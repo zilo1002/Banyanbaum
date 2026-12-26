@@ -242,6 +242,14 @@ const customTheme = reactive({
   ...JSON.parse(localStorage.getItem('worddoc-custom-theme') || '{}'),
 })
 const activeTheme = computed(() => themeName.value === 'custom' ? customTheme : THEMES[themeName.value])
+const FONT_STACKS = {
+  '宋体': '"SimSun", "Songti SC", serif',
+  '黑体': '"SimHei", "Heiti SC", sans-serif',
+  '微软雅黑': '"Microsoft YaHei", "PingFang SC", sans-serif',
+  '楷体': '"KaiTi", "Kaiti SC", serif',
+  '仿宋': '"FangSong", "STFangsong", serif',
+}
+function fontStack(name) { return FONT_STACKS[name] || name }
 watch(themeName, v => localStorage.setItem('worddoc-theme', v))
 watch(customTheme, v => localStorage.setItem('worddoc-custom-theme', JSON.stringify(v)), { deep: true })
 const wheelEl = ref(null)
