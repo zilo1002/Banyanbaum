@@ -55,6 +55,21 @@
               <option>宋体</option><option>黑体</option><option>微软雅黑</option><option>楷体</option><option>仿宋</option>
             </select>
           </label>
+          <label>一级标题字号
+            <select v-model.number="customTheme.h1Size">
+              <option :value="28">14pt</option><option :value="32">16pt</option><option :value="36">18pt</option><option :value="44">22pt</option>
+            </select>
+          </label>
+          <label>二级标题字号
+            <select v-model.number="customTheme.h2Size">
+              <option :value="24">12pt</option><option :value="26">13pt</option><option :value="28">14pt</option><option :value="32">16pt</option>
+            </select>
+          </label>
+          <label>正文字号
+            <select v-model.number="customTheme.bodySize">
+              <option :value="21">10.5pt</option><option :value="22">11pt</option><option :value="24">12pt</option><option :value="28">14pt</option>
+            </select>
+          </label>
         </div>
         <div class="theme-preview" :style="{ borderColor: '#' + activeTheme.border }">
           <div :style="{ color: '#' + activeTheme.primary, fontWeight: 700, fontSize: '17px' }">一级标题预览</div>
@@ -66,6 +81,7 @@
             <span :style="{ color: '#' + activeTheme.accent }">强调色</span>
           </div>
         </div>
+        <p class="theme-note">注：各主题不只是颜色不同，标题字号、字体、表头样式等格式也不一样。</p>
         <p class="muted">说明：清洗会抽取文字和表格后按主题重建新 docx，原文档的图片和复杂格式不保留。</p>
         <button class="btn primary" :disabled="!files.length || busy" @click="runClean">
           {{ busy ? '处理中…' : '开始清洗并下载' }}
@@ -170,10 +186,10 @@ const sections = ref([
 // ChatGPT：标题深藏青 #17365D、二级 #2F5597、三级 #4472C4，黑体标题/宋体正文，表头浅蓝 #D9EAF7
 // Kimi：标题 #365F91、二级 #4F81BD（默认模板蓝），表头 #D3DFEE、蓝色表格线 #4F81BD
 const THEMES = {
-  chatgpt: { primary: '17365D', secondary: '2F5597', background: 'EDF3FA', text: '000000', border: '404040', zebra: 'FFFFFF', accent: '4472C4', headerFill: 'D9EAF7', headerText: '000000', headingFont: '黑体', bodyFont: '宋体' },
-  kimi: { primary: '365F91', secondary: '4F81BD', background: 'EAF1F8', text: '000000', border: '4F81BD', zebra: 'FFFFFF', accent: '4F81BD', headerFill: 'D3DFEE', headerText: '000000', headingFont: '黑体', bodyFont: '宋体' },
-  deepblue: { primary: '1E40AF', secondary: '3B82F6', background: 'F3F4F6', text: '111827', border: 'E5E7EB', zebra: 'F9FAFB', accent: '2563EB', headerFill: '1E40AF', headerText: 'FFFFFF', headingFont: '黑体', bodyFont: '宋体' },
-  green: { primary: '356B57', secondary: '6B8F71', background: 'EEF3EC', text: '25352A', border: 'D8E2D5', zebra: 'F4F8F2', accent: 'C1664A', headerFill: '356B57', headerText: 'FFFFFF', headingFont: '黑体', bodyFont: '宋体' },
+  chatgpt: { primary: '17365D', secondary: '2F5597', background: 'EDF3FA', text: '000000', border: '404040', zebra: 'FFFFFF', accent: '4472C4', headerFill: 'D9EAF7', headerText: '000000', headingFont: '黑体', bodyFont: '宋体', h1Size: 32, h2Size: 26, bodySize: 22 },
+  kimi: { primary: '365F91', secondary: '4F81BD', background: 'EAF1F8', text: '000000', border: '4F81BD', zebra: 'FFFFFF', accent: '4F81BD', headerFill: 'D3DFEE', headerText: '000000', headingFont: '黑体', bodyFont: '宋体', h1Size: 28, h2Size: 26, bodySize: 22 },
+  deepblue: { primary: '1E40AF', secondary: '3B82F6', background: 'F3F4F6', text: '111827', border: 'E5E7EB', zebra: 'F9FAFB', accent: '2563EB', headerFill: '1E40AF', headerText: 'FFFFFF', headingFont: '黑体', bodyFont: '宋体', h1Size: 32, h2Size: 28, bodySize: 22 },
+  green: { primary: '356B57', secondary: '6B8F71', background: 'EEF3EC', text: '25352A', border: 'D8E2D5', zebra: 'F4F8F2', accent: 'C1664A', headerFill: '356B57', headerText: 'FFFFFF', headingFont: '黑体', bodyFont: '宋体', h1Size: 32, h2Size: 28, bodySize: 24 },
 }
 const CUSTOM_FIELDS = [
   { key: 'primary', label: '一级标题' }, { key: 'secondary', label: '二级标题/副标题' },
@@ -246,12 +262,12 @@ function styledParagraph(text, style, theme, firstPage) {
   const t = cleanInvalid(text)
   const accent = firstPage && t ? theme.accent : null
   if (style === 'h1') return new Paragraph({
-    children: [new TextRun({ text: t, bold: true, color: accent || theme.primary, size: 32, font: { eastAsia: theme.headingFont } })],
+    children: [new TextRun({ text: t, bold: true, color: accent || theme.primary, size: theme.h1Size || 32, font: { eastAsia: theme.headingFont } })],
     heading: HeadingLevel.HEADING_1, spacing: { before: 320, after: 160 },
     border: { bottom: { color: accent || theme.primary, size: 8, style: BorderStyle.SINGLE, space: 4 } },
   })
   if (style === 'h2') return new Paragraph({
-    children: [new TextRun({ text: t, bold: true, color: accent || theme.secondary, size: 28, font: { eastAsia: theme.headingFont } })],
+    children: [new TextRun({ text: t, bold: true, color: accent || theme.secondary, size: theme.h2Size || 28, font: { eastAsia: theme.headingFont } })],
     heading: HeadingLevel.HEADING_2, spacing: { before: 240, after: 120 },
   })
   if (style === 'subtitle') return new Paragraph({
@@ -266,7 +282,7 @@ function styledParagraph(text, style, theme, firstPage) {
     spacing: { line: 320, after: 160 },
   })
   return new Paragraph({
-    children: [new TextRun({ text: t, color: theme.text, size: 24, font: { eastAsia: theme.bodyFont } })],
+    children: [new TextRun({ text: t, color: theme.text, size: theme.bodySize || 24, font: { eastAsia: theme.bodyFont } })],
     spacing: { line: 320, after: 160 },
     indent: { firstLine: t ? convertInchesToTwip(0.5) : 0 },
   })
@@ -549,6 +565,7 @@ input.short-num { width: 64px; }
   padding: 12px; display: flex; flex-direction: column; gap: 6px; background: #fff;
 }
 .preview-table { display: flex; gap: 8px; }
+.theme-note { font-size: 12px; color: #C1664A; margin: 0; }
 .preview-table span { padding: 4px 12px; border-radius: 6px; font-size: 13px; }
 .section-card {
   width: 100%; box-sizing: border-box; border: 1px solid var(--border);
