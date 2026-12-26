@@ -29,8 +29,8 @@
         <label class="check"><input type="checkbox" v-model="clean.colorTitle"> 标题识别变色（含副标题）</label>
         <label>主题
           <select v-model="themeName">
-            <option value="kimi">Kimi 黑（黑标题/浅灰表头）</option>
-            <option value="chatgpt">ChatGPT 蓝（Word 默认标题蓝）</option>
+            <option value="kimi">Kimi 模式（#365F91 / #4F81BD）</option>
+            <option value="chatgpt">ChatGPT 模式（深藏青 #17365D）</option>
             <option value="green">温室绿（站内配色）</option>
             <option value="custom">自由搭配</option>
           </select>
@@ -43,6 +43,16 @@
               <input :value="'#' + customTheme[c.key]" class="hex-input"
                 @change="setCustomColor(c.key, $event.target.value)">
             </span>
+          </label>
+          <label>标题字体
+            <select v-model="customTheme.headingFont">
+              <option>黑体</option><option>宋体</option><option>微软雅黑</option><option>楷体</option><option>仿宋</option>
+            </select>
+          </label>
+          <label>正文字体
+            <select v-model="customTheme.bodyFont">
+              <option>宋体</option><option>黑体</option><option>微软雅黑</option><option>楷体</option><option>仿宋</option>
+            </select>
           </label>
         </div>
         <div class="theme-preview" :style="{ borderColor: '#' + activeTheme.border }">
@@ -155,12 +165,13 @@ const sections = ref([
   mkSection('4', '附录', false, 'A', { position: 'bottom-right' }),
 ])
 
-// Kimi 文档：黑色标题、深灰二级、浅灰表头（Kimi 黑白品牌风）
-// ChatGPT 生成 Word：python-docx/Word 默认模板标题蓝 #2E74B5、深蓝 #1F4D78
+// 两套真实配色，取自 Jin 提供的 ChatGPT / Kimi 导出 docx 内部样式：
+// ChatGPT：标题深藏青 #17365D、二级 #2F5597、三级 #4472C4，黑体标题/宋体正文，表头浅蓝 #D9EAF7
+// Kimi：标题 #365F91、二级 #4F81BD（默认模板蓝），表头 #D3DFEE、蓝色表格线 #4F81BD
 const THEMES = {
-  kimi: { primary: '000000', secondary: '595959', background: 'F7F7F7', text: '262626', border: 'D9D9D9', zebra: 'F5F5F5', accent: '000000', headerFill: 'F2F2F2', headerText: '000000' },
-  chatgpt: { primary: '2E74B5', secondary: '2E74B5', background: 'F2F6FB', text: '000000', border: 'D6E2F0', zebra: 'F2F6FB', accent: '1F4D78', headerFill: '2E74B5', headerText: 'FFFFFF' },
-  green: { primary: '356B57', secondary: '6B8F71', background: 'EEF3EC', text: '25352A', border: 'D8E2D5', zebra: 'F4F8F2', accent: 'C1664A', headerFill: '356B57', headerText: 'FFFFFF' },
+  chatgpt: { primary: '17365D', secondary: '2F5597', background: 'EDF3FA', text: '000000', border: '404040', zebra: 'FFFFFF', accent: '4472C4', headerFill: 'D9EAF7', headerText: '000000', headingFont: '黑体', bodyFont: '宋体' },
+  kimi: { primary: '365F91', secondary: '4F81BD', background: 'EAF1F8', text: '000000', border: '4F81BD', zebra: 'FFFFFF', accent: '4F81BD', headerFill: 'D3DFEE', headerText: '000000', headingFont: '黑体', bodyFont: '宋体' },
+  green: { primary: '356B57', secondary: '6B8F71', background: 'EEF3EC', text: '25352A', border: 'D8E2D5', zebra: 'F4F8F2', accent: 'C1664A', headerFill: '356B57', headerText: 'FFFFFF', headingFont: '黑体', bodyFont: '宋体' },
 }
 const CUSTOM_FIELDS = [
   { key: 'primary', label: '一级标题' }, { key: 'secondary', label: '二级标题/副标题' },
@@ -233,27 +244,27 @@ function styledParagraph(text, style, theme, firstPage) {
   const t = cleanInvalid(text)
   const accent = firstPage && t ? theme.accent : null
   if (style === 'h1') return new Paragraph({
-    children: [new TextRun({ text: t, bold: true, color: accent || theme.primary, size: 32 })],
+    children: [new TextRun({ text: t, bold: true, color: accent || theme.primary, size: 32, font: { eastAsia: theme.headingFont } })],
     heading: HeadingLevel.HEADING_1, spacing: { before: 320, after: 160 },
     border: { bottom: { color: accent || theme.primary, size: 8, style: BorderStyle.SINGLE, space: 4 } },
   })
   if (style === 'h2') return new Paragraph({
-    children: [new TextRun({ text: t, bold: true, color: accent || theme.secondary, size: 28 })],
+    children: [new TextRun({ text: t, bold: true, color: accent || theme.secondary, size: 28, font: { eastAsia: theme.headingFont } })],
     heading: HeadingLevel.HEADING_2, spacing: { before: 240, after: 120 },
   })
   if (style === 'subtitle') return new Paragraph({
-    children: [new TextRun({ text: t, italics: true, color: theme.secondary, size: 24 })],
+    children: [new TextRun({ text: t, italics: true, color: theme.secondary, size: 24, font: { eastAsia: theme.bodyFont } })],
     spacing: { before: 80, after: 120 },
   })
   if (style === 'quote') return new Paragraph({
-    children: [new TextRun({ text: t, color: theme.text, size: 21 })],
+    children: [new TextRun({ text: t, color: theme.text, size: 21, font: { eastAsia: theme.bodyFont } })],
     border: { left: { color: theme.primary, size: 24, style: BorderStyle.SINGLE } },
     shading: { type: ShadingType.CLEAR, fill: theme.background },
     indent: { left: convertInchesToTwip(0.3), right: convertInchesToTwip(0.3) },
     spacing: { line: 320, after: 160 },
   })
   return new Paragraph({
-    children: [new TextRun({ text: t, color: theme.text, size: 24 })],
+    children: [new TextRun({ text: t, color: theme.text, size: 24, font: { eastAsia: theme.bodyFont } })],
     spacing: { line: 320, after: 160 },
     indent: { firstLine: t ? convertInchesToTwip(0.5) : 0 },
   })
@@ -286,7 +297,7 @@ function themeTable(tableEl, theme) {
           children: [new Paragraph({
             children: [new TextRun({
               text: cleanInvalid(cell.textContent || ''), bold: isHeader,
-              color: isHeader ? theme.headerText : theme.text, size: 22,
+              color: isHeader ? theme.headerText : theme.text, size: 22, font: { eastAsia: theme.bodyFont },
             })],
             alignment: AlignmentType.CENTER, spacing: { before: 100, after: 100 },
           })],
