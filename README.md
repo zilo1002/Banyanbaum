@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Beta-orange)](#readme-version-history)
 
-> 一个像书架一样的个人工具箱：文字、图片、日常、代码、格式转换与综合资料员工具箱都在网页里，界面支持中英双语和自定义主题，每日资讯每天零点自动更新。
+> 一个像书架一样的个人工具箱，界面支持中英双语和自定义主题，每日资讯每天零点自动更新。
 
 ## 📑 目录
 
