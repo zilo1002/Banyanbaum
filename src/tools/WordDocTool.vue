@@ -29,11 +29,32 @@
         <label class="check"><input type="checkbox" v-model="clean.colorTitle"> 标题识别变色（含副标题）</label>
         <label>主题
           <select v-model="themeName">
-            <option value="blue">蓝色</option>
-            <option value="black">黑白</option>
+            <option value="kimi">Kimi 黑（黑标题/浅灰表头）</option>
+            <option value="chatgpt">ChatGPT 蓝（Word 默认标题蓝）</option>
             <option value="green">温室绿（站内配色）</option>
+            <option value="custom">自由搭配</option>
           </select>
         </label>
+        <div v-if="themeName === 'custom'" class="custom-colors">
+          <label v-for="c in CUSTOM_FIELDS" :key="c.key">{{ c.label }}
+            <span class="color-row">
+              <input type="color" :value="'#' + customTheme[c.key]"
+                @input="customTheme[c.key] = $event.target.value.slice(1).toUpperCase()">
+              <input :value="'#' + customTheme[c.key]" class="hex-input"
+                @change="setCustomColor(c.key, $event.target.value)">
+            </span>
+          </label>
+        </div>
+        <div class="theme-preview" :style="{ borderColor: '#' + activeTheme.border }">
+          <div :style="{ color: '#' + activeTheme.primary, fontWeight: 700, fontSize: '17px' }">一级标题预览</div>
+          <div :style="{ color: '#' + activeTheme.secondary, fontWeight: 700 }">二级标题预览</div>
+          <div :style="{ color: '#' + activeTheme.text }">正文预览：档案资料整理与归档说明。</div>
+          <div class="preview-table">
+            <span :style="{ background: '#' + activeTheme.headerFill, color: '#' + activeTheme.headerText }">表头</span>
+            <span :style="{ background: '#' + activeTheme.zebra, color: '#' + activeTheme.text }">斑马行</span>
+            <span :style="{ color: '#' + activeTheme.accent }">强调色</span>
+          </div>
+        </div>
         <p class="muted">说明：清洗会抽取文字和表格后按主题重建新 docx，原文档的图片和复杂格式不保留。</p>
         <button class="btn primary" :disabled="!files.length || busy" @click="runClean">
           {{ busy ? '处理中…' : '开始清洗并下载' }}
@@ -98,7 +119,7 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import mammoth from 'mammoth'
 import {
   Document, Packer, Paragraph, TextRun, Footer, Header, SimpleField,
@@ -113,7 +134,7 @@ const files = ref([])
 const mode = ref('clean')
 const busy = ref(false)
 const msg = ref('')
-const themeName = ref('green')
+const themeName = ref(localStorage.getItem('worddoc-theme') || 'kimi')
 const splitMode = ref('keyword')
 
 const clean = reactive({
@@ -134,10 +155,30 @@ const sections = ref([
   mkSection('4', '附录', false, 'A', { position: 'bottom-right' }),
 ])
 
+// Kimi 文档：黑色标题、深灰二级、浅灰表头（Kimi 黑白品牌风）
+// ChatGPT 生成 Word：python-docx/Word 默认模板标题蓝 #2E74B5、深蓝 #1F4D78
 const THEMES = {
-  blue: { primary: '1E40AF', secondary: '3B82F6', background: 'F3F4F6', text: '111827', border: 'E5E7EB', zebra: 'F9FAFB', accent: '2563EB' },
-  black: { primary: '1F2937', secondary: '4B5563', background: 'F9FAFB', text: '111827', border: 'E5E7EB', zebra: 'F3F4F6', accent: '059669' },
-  green: { primary: '356B57', secondary: '6B8F71', background: 'EEF3EC', text: '25352A', border: 'D8E2D5', zebra: 'F4F8F2', accent: 'C1664A' },
+  kimi: { primary: '000000', secondary: '595959', background: 'F7F7F7', text: '262626', border: 'D9D9D9', zebra: 'F5F5F5', accent: '000000', headerFill: 'F2F2F2', headerText: '000000' },
+  chatgpt: { primary: '2E74B5', secondary: '2E74B5', background: 'F2F6FB', text: '000000', border: 'D6E2F0', zebra: 'F2F6FB', accent: '1F4D78', headerFill: '2E74B5', headerText: 'FFFFFF' },
+  green: { primary: '356B57', secondary: '6B8F71', background: 'EEF3EC', text: '25352A', border: 'D8E2D5', zebra: 'F4F8F2', accent: 'C1664A', headerFill: '356B57', headerText: 'FFFFFF' },
+}
+const CUSTOM_FIELDS = [
+  { key: 'primary', label: '一级标题' }, { key: 'secondary', label: '二级标题/副标题' },
+  { key: 'accent', label: '首页强调' }, { key: 'text', label: '正文' },
+  { key: 'headerFill', label: '表头底色' }, { key: 'headerText', label: '表头文字' },
+  { key: 'zebra', label: '表格斑马行' }, { key: 'background', label: '引用底色' },
+  { key: 'border', label: '边框' },
+]
+const customTheme = reactive({
+  ...THEMES.kimi,
+  ...JSON.parse(localStorage.getItem('worddoc-custom-theme') || '{}'),
+})
+const activeTheme = computed(() => themeName.value === 'custom' ? customTheme : THEMES[themeName.value])
+watch(themeName, v => localStorage.setItem('worddoc-theme', v))
+watch(customTheme, v => localStorage.setItem('worddoc-custom-theme', JSON.stringify(v)), { deep: true })
+function setCustomColor(key, value) {
+  const hex = value.replace('#', '').trim().toUpperCase()
+  if (/^[0-9A-F]{6}$/.test(hex)) customTheme[key] = hex
 }
 
 async function extractText(file) {
@@ -245,11 +286,11 @@ function themeTable(tableEl, theme) {
           children: [new Paragraph({
             children: [new TextRun({
               text: cleanInvalid(cell.textContent || ''), bold: isHeader,
-              color: isHeader ? 'FFFFFF' : theme.text, size: 22,
+              color: isHeader ? theme.headerText : theme.text, size: 22,
             })],
             alignment: AlignmentType.CENTER, spacing: { before: 100, after: 100 },
           })],
-          shading: { type: ShadingType.CLEAR, fill: isHeader ? theme.primary : (ri % 2 ? theme.zebra : 'FFFFFF') },
+          shading: { type: ShadingType.CLEAR, fill: isHeader ? theme.headerFill : (ri % 2 ? theme.zebra : 'FFFFFF') },
           borders: Object.fromEntries(['top', 'bottom', 'left', 'right'].map(side =>
             [side, { style: BorderStyle.SINGLE, size: 4, color: theme.border }])),
         })
@@ -268,7 +309,7 @@ function stripSymbols(text) {
 }
 
 async function buildCleanedDoc(item) {
-  const theme = THEMES[themeName.value]
+  const theme = activeTheme.value
   const children = []
   let prevStyle = ''
   let seenH1 = 0
@@ -482,6 +523,20 @@ input.short-num { width: 64px; }
 }
 .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.custom-colors {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px; width: 100%;
+}
+.custom-colors label { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 13px; color: var(--text-tertiary); }
+.color-row { display: inline-flex; align-items: center; gap: 6px; }
+.color-row input[type="color"] { width: 40px; height: 30px; padding: 2px; cursor: pointer; }
+.hex-input { width: 84px; }
+.theme-preview {
+  width: 100%; box-sizing: border-box; border: 1px solid; border-radius: 10px;
+  padding: 12px; display: flex; flex-direction: column; gap: 6px; background: #fff;
+}
+.preview-table { display: flex; gap: 8px; }
+.preview-table span { padding: 4px 12px; border-radius: 6px; font-size: 13px; }
 .section-card {
   width: 100%; box-sizing: border-box; border: 1px solid var(--border);
   border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
