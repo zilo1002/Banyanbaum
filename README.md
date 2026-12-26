@@ -68,7 +68,7 @@
 - **Excel 数据处理**：数据清洗（去重/格式化/合并拆分列等）、格式校验（金额/日期/身份证手机号/跨表核对）、统计分析与透视表，处理结果与报告可导出
 - **Word 文档工具**：文档清洗排版（去符号/去空行/套主题）、分节页码（封面/目录罗马数字/正文/附录），批量生成新 docx
 - **档案归档辅助**：上传后在本机浏览器内真实提取正文（docx/xlsx/txt 直接读，PDF 读文字层、扫描件与图片走 OCR），题名/文号/日期/形成单位从正文提取、提取不到留空；自动分类、敏感信息筛查、合同/会议纪要提取、移交清单与案卷封面导出，档案列表本地持久化
-- 三个工具以子站形式嵌入（`public/toolbox/`），源码在 `toolbox-src/`，文件不上传服务器
+- 三个工具是站内原生工具（`src/tools/ExcelDataTool.vue`、`WordDocTool.vue`、`ArchiveTool.vue`），文件不上传服务器；原 React 版源码存档在 `toolbox-src/`
 
 ---
 
@@ -205,8 +205,8 @@
 Banyanbaum/
 ├── .github/workflows/      # 每日抓取、网页部署
 ├── docs/                   # 每日资讯规则与维护文档
-├── public/                 # 静态资源、每日资讯数据与资料员工具箱子站（toolbox/）
-├── toolbox-src/            # 综合资料员工具箱三个工具的源码
+├── public/                 # 静态资源与每日资讯数据（data/daily.json 等）
+├── toolbox-src/            # 综合资料员工具箱原 React 版源码存档（站内已原生重写）
 ├── scripts/                # 每日资讯爬虫 crawl_daily.py 及测试
 ├── src/
 │   ├── assets/             # 全局样式与 CSS 变量

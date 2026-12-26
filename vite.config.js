@@ -24,9 +24,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        globIgnores: ['toolbox/**'],
-        // 工具箱子站是独立页面，导航请求不能被主站 index.html 兜底拦截
-        navigateFallbackDenylist: [/\/toolbox\//],
+        globIgnores: ['assets/transformers-*.js'],
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true
