@@ -27,15 +27,22 @@
         <label class="check"><input type="checkbox" v-model="clean.removeEmptyLines"> 删除空行</label>
         <label class="check"><input type="checkbox" v-model="clean.colorFirstPage"> 首页标题变色</label>
         <label class="check"><input type="checkbox" v-model="clean.colorTitle"> 标题识别变色（含副标题）</label>
-        <label>主题
-          <select v-model="themeName">
-            <option value="chatgpt">深藏青</option>
-            <option value="kimi">灰蓝</option>
-            <option value="deepblue">深蓝</option>
-            <option value="green">温室绿</option>
-            <option value="custom">自由搭配</option>
-          </select>
-        </label>
+        <div class="theme-block">
+          <span class="theme-label">主题（上下滑动选择）</span>
+          <div class="theme-wheel" ref="wheelEl" @scroll="onWheelScroll">
+            <div class="wheel-pad"></div>
+            <button v-for="t in PRESET_THEMES" :key="t.key" class="wheel-item"
+              :class="{ active: themeName === t.key }" @click="selectTheme(t.key, true)">
+              <span class="wheel-swatch" :style="{ background: '#' + THEMES[t.key].primary }"></span>
+              <span class="wheel-name">{{ t.name }}</span>
+              <span class="wheel-scene">{{ t.scene }}</span>
+            </button>
+            <div class="wheel-pad"></div>
+          </div>
+          <button class="btn custom-btn" :class="{ primary: themeName === 'custom' }" @click="toggleCustom">
+            🎨 自由搭配
+          </button>
+        </div>
         <div v-if="themeName === 'custom'" class="custom-colors">
           <label v-for="c in CUSTOM_FIELDS" :key="c.key">{{ c.label }}
             <span class="color-row">
@@ -146,7 +153,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch } from 'vue'
+import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue'
 import mammoth from 'mammoth'
 import {
   Document, Packer, Paragraph, TextRun, Footer, Header, SimpleField,
@@ -190,7 +197,26 @@ const THEMES = {
   kimi: { primary: '365F91', secondary: '4F81BD', background: 'EAF1F8', text: '000000', border: '4F81BD', zebra: 'FFFFFF', accent: '4F81BD', headerFill: 'D3DFEE', headerText: '000000', headingFont: '黑体', bodyFont: '宋体', h1Size: 28, h2Size: 26, bodySize: 22 },
   deepblue: { primary: '1E40AF', secondary: '3B82F6', background: 'F3F4F6', text: '111827', border: 'E5E7EB', zebra: 'F9FAFB', accent: '2563EB', headerFill: '1E40AF', headerText: 'FFFFFF', headingFont: '黑体', bodyFont: '宋体', h1Size: 32, h2Size: 28, bodySize: 22 },
   green: { primary: '356B57', secondary: '6B8F71', background: 'EEF3EC', text: '25352A', border: 'D8E2D5', zebra: 'F4F8F2', accent: 'C1664A', headerFill: '356B57', headerText: 'FFFFFF', headingFont: '黑体', bodyFont: '宋体', h1Size: 32, h2Size: 28, bodySize: 24 },
+  // 以下按「情绪/领域映射 + 阅读节奏」逻辑：政商/生态/学术/创意/医疗/财经
+  navy: { primary: '0F2B46', secondary: '475569', background: 'F1F5F9', text: '1E293B', border: 'CBD5E1', zebra: 'F8FAFC', accent: '0E7490', headerFill: '0F2B46', headerText: 'FFFFFF', headingFont: '黑体', bodyFont: '宋体', h1Size: 32, h2Size: 26, bodySize: 22, line: 360, after: 120, indent: true, tableStyle: 'grid' },
+  forest: { primary: '1B4332', secondary: '52796F', background: 'F7F5EE', text: '2D3A2E', border: 'D8E2D0', zebra: 'F1F5EC', accent: '74A57F', headerFill: '2D6A4F', headerText: 'FFFFFF', headingFont: '黑体', bodyFont: '宋体', h1Size: 32, h2Size: 28, bodySize: 24, line: 420, after: 200, indent: true, tableStyle: 'zebra' },
+  charcoal: { primary: '1A1A1A', secondary: '3D5A80', background: 'FFFFFF', text: '000000', border: '000000', zebra: 'FFFFFF', accent: '3D5A80', headerFill: 'FFFFFF', headerText: '000000', headingFont: '黑体', bodyFont: '宋体', h1Size: 32, h2Size: 28, bodySize: 22, line: 360, after: 120, indent: true, tableStyle: 'three-line' },
+  obsidian: { primary: '0A0A0A', secondary: '1D3557', background: 'FFF7ED', text: '171717', border: '0A0A0A', zebra: 'FFF7ED', accent: 'F97316', headerFill: '0A0A0A', headerText: 'FFFFFF', headingFont: '微软雅黑', bodyFont: '微软雅黑', h1Size: 40, h2Size: 30, bodySize: 24, line: 400, after: 240, indent: false, tableStyle: 'grid' },
+  teal: { primary: '0F766E', secondary: '38BDF8', background: 'F0F9FF', text: '1E3A3A', border: 'BAE6FD', zebra: 'F0FDFA', accent: '0EA5E9', headerFill: 'CCFBF1', headerText: '134E4A', headingFont: '黑体', bodyFont: '微软雅黑', h1Size: 32, h2Size: 28, bodySize: 24, line: 420, after: 200, indent: false, tableStyle: 'zebra' },
+  ink: { primary: '14532D', secondary: '166534', background: 'F5F5F4', text: '1C1917', border: 'D6D3D1', zebra: 'F5F5F4', accent: 'B91C1C', headerFill: 'E7E5E4', headerText: '14532D', headingFont: '黑体', bodyFont: '宋体', h1Size: 32, h2Size: 26, bodySize: 22, line: 340, after: 100, indent: false, tableStyle: 'zebra' },
 }
+const PRESET_THEMES = [
+  { key: 'chatgpt', name: '深藏青', scene: '正式汇报' },
+  { key: 'kimi', name: '灰蓝', scene: '通用办公' },
+  { key: 'deepblue', name: '深蓝', scene: '方案报告' },
+  { key: 'green', name: '温室绿', scene: '站内配色' },
+  { key: 'navy', name: '深海蓝', scene: '政商/企业汇报' },
+  { key: 'forest', name: '森林绿', scene: '生态/自然科普' },
+  { key: 'charcoal', name: '炭黑', scene: '学术/科研论文' },
+  { key: 'obsidian', name: '曜黑', scene: '创意/设计作品集' },
+  { key: 'teal', name: '青绿', scene: '医疗/健康指南' },
+  { key: 'ink', name: '墨绿', scene: '财经/消费分析' },
+]
 const CUSTOM_FIELDS = [
   { key: 'primary', label: '一级标题' }, { key: 'secondary', label: '二级标题/副标题' },
   { key: 'accent', label: '首页强调' }, { key: 'text', label: '正文' },
@@ -205,6 +231,35 @@ const customTheme = reactive({
 const activeTheme = computed(() => themeName.value === 'custom' ? customTheme : THEMES[themeName.value])
 watch(themeName, v => localStorage.setItem('worddoc-theme', v))
 watch(customTheme, v => localStorage.setItem('worddoc-custom-theme', JSON.stringify(v)), { deep: true })
+const wheelEl = ref(null)
+const lastPreset = ref(themeName.value === 'custom' ? 'kimi' : themeName.value)
+let wheelTimer = null
+function scrollWheelTo(key, smooth = false) {
+  const el = wheelEl.value
+  if (!el) return
+  const idx = PRESET_THEMES.findIndex(t => t.key === key)
+  if (idx < 0) return
+  el.scrollTo({ top: idx * 44, behavior: smooth ? 'smooth' : 'auto' })
+}
+function selectTheme(key, scroll = false) {
+  themeName.value = key
+  lastPreset.value = key
+  if (scroll) scrollWheelTo(key, true)
+}
+function onWheelScroll() {
+  clearTimeout(wheelTimer)
+  wheelTimer = setTimeout(() => {
+    const el = wheelEl.value
+    if (!el) return
+    const idx = Math.max(0, Math.min(PRESET_THEMES.length - 1, Math.round(el.scrollTop / 44)))
+    selectTheme(PRESET_THEMES[idx].key)
+    scrollWheelTo(PRESET_THEMES[idx].key, true)
+  }, 120)
+}
+function toggleCustom() {
+  themeName.value = themeName.value === 'custom' ? lastPreset.value : 'custom'
+}
+onMounted(() => nextTick(() => scrollWheelTo(themeName.value)))
 function setCustomColor(key, value) {
   const hex = value.replace('#', '').trim().toUpperCase()
   if (/^[0-9A-F]{6}$/.test(hex)) customTheme[key] = hex
@@ -283,8 +338,8 @@ function styledParagraph(text, style, theme, firstPage) {
   })
   return new Paragraph({
     children: [new TextRun({ text: t, color: theme.text, size: theme.bodySize || 24, font: { eastAsia: theme.bodyFont } })],
-    spacing: { line: 320, after: 160 },
-    indent: { firstLine: t ? convertInchesToTwip(0.5) : 0 },
+    spacing: { line: theme.line || 320, after: theme.after ?? 160 },
+    indent: { firstLine: t && theme.indent !== false ? convertInchesToTwip(0.5) : 0 },
   })
 }
 
@@ -320,8 +375,15 @@ function themeTable(tableEl, theme) {
             alignment: AlignmentType.CENTER, spacing: { before: 100, after: 100 },
           })],
           shading: { type: ShadingType.CLEAR, fill: isHeader ? theme.headerFill : (ri % 2 ? theme.zebra : 'FFFFFF') },
-          borders: Object.fromEntries(['top', 'bottom', 'left', 'right'].map(side =>
-            [side, { style: BorderStyle.SINGLE, size: 4, color: theme.border }])),
+          borders: theme.tableStyle === 'three-line'
+            ? {
+                top: ri === 0 ? { style: BorderStyle.SINGLE, size: 12, color: theme.border } : { style: BorderStyle.NONE, size: 0, color: theme.border },
+                bottom: ri === 0 || ri === rows.length - 1 ? { style: BorderStyle.SINGLE, size: ri === 0 ? 6 : 12, color: theme.border } : { style: BorderStyle.NONE, size: 0, color: theme.border },
+                left: { style: BorderStyle.NONE, size: 0, color: theme.border },
+                right: { style: BorderStyle.NONE, size: 0, color: theme.border },
+              }
+            : Object.fromEntries(['top', 'bottom', 'left', 'right'].map(side =>
+                [side, { style: BorderStyle.SINGLE, size: 4, color: theme.border }])),
         })
       }),
     })),
@@ -552,6 +614,27 @@ input.short-num { width: 64px; }
 }
 .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.theme-block { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.theme-label { font-size: 14px; color: var(--text-primary); }
+.theme-wheel {
+  height: 220px; overflow-y: auto; scroll-snap-type: y mandatory;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--bg-muted);
+  scrollbar-width: none; position: relative;
+  mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
+}
+.theme-wheel::-webkit-scrollbar { display: none; }
+.wheel-pad { height: 88px; }
+.wheel-item {
+  height: 44px; width: 100%; scroll-snap-align: center;
+  display: flex; align-items: center; gap: 10px; padding: 0 16px;
+  border: none; background: transparent; cursor: pointer;
+  color: var(--text-tertiary); font-size: 15px; box-sizing: border-box;
+}
+.wheel-item.active { color: var(--text-primary); font-weight: 700; font-size: 17px; }
+.wheel-swatch { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; border: 1px solid var(--border); }
+.wheel-scene { margin-left: auto; font-size: 12px; color: var(--text-tertiary); font-weight: 400; }
+.custom-btn { align-self: flex-start; }
 .custom-colors {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 8px; width: 100%;
