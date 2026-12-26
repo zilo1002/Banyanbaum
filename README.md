@@ -11,7 +11,7 @@
 
 - [English Version](#english-version)
 - [功能亮点](#readme-features)
-- [下载与安装](#readme-download)
+- [访问与下载安装](#readme-download)
 - [系统要求](#readme-requirements)
 - [使用方式](#readme-how-to-use)
 - [付费与广告](#readme-pricing)
@@ -74,7 +74,7 @@
 
 <a id="readme-download"></a>
 
-## 📥 访问与安装
+## 📥 访问与下载安装
 
 - **网页版**：直接访问 [https://zilo1002.github.io/Banyanbaum/](https://zilo1002.github.io/Banyanbaum/)，可添加到主屏幕以 PWA 方式使用
 
