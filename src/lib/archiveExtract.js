@@ -128,6 +128,8 @@ function extractDepartment(text) {
     /(?:发文单位|形成单位|主办单位|编制单位|报送单位|建设单位)[:：]\s*([^\n，。；]{2,40})/
   ]);
   if (labeled) return labeled;
+  const partyA = firstMatch(text, [/甲方[:：]\s*([^\n，。；]{2,40})/]);
+  if (partyA) return partyA;
   const lines = text.split("\n").map((s) => s.trim()).filter(Boolean);
   const tail = lines.slice(-15);
   for (let i = tail.length - 1; i >= 0; i--) {

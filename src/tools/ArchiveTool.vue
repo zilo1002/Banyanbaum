@@ -892,7 +892,7 @@ const downloadSummaryNote = () => downloadDocx('档案汇总说明', summaryNote
 </script>
 
 <style scoped>
-.tb-tool { display: flex; flex-direction: column; gap: 14px; }
+.tb-tool { display: flex; flex-direction: column; gap: 14px; padding-bottom: 90px; }
 .upload-area {
   border: 2px dashed var(--border); border-radius: 12px; padding: 26px 16px;
   text-align: center; cursor: pointer; background: var(--bg-muted);

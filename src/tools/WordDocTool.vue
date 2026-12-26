@@ -29,7 +29,7 @@
         <label class="check"><input type="checkbox" v-model="clean.colorTitle"> 标题识别变色（含副标题）</label>
         <div class="theme-block">
           <span class="theme-label">主题（上下滑动选择）</span>
-          <div class="theme-wheel" ref="wheelEl" @scroll="onWheelScroll">
+          <div class="theme-wheel" ref="wheelEl" @scroll="onWheelScroll" @pointerdown="wheelUser=true" @wheel="wheelUser=true" @touchstart="wheelUser=true">
             <div class="wheel-pad"></div>
             <button v-for="t in PRESET_THEMES" :key="t.key" class="wheel-item"
               :class="{ active: themeName === t.key }" @click="selectTheme(t.key, true)">
@@ -234,12 +234,16 @@ watch(customTheme, v => localStorage.setItem('worddoc-custom-theme', JSON.string
 const wheelEl = ref(null)
 const lastPreset = ref(themeName.value === 'custom' ? 'kimi' : themeName.value)
 let wheelTimer = null
+let wheelUser = false
+let wheelProgrammatic = false
 function scrollWheelTo(key, smooth = false) {
   const el = wheelEl.value
   if (!el) return
   const idx = PRESET_THEMES.findIndex(t => t.key === key)
   if (idx < 0) return
+  wheelProgrammatic = true
   el.scrollTo({ top: idx * 44, behavior: smooth ? 'smooth' : 'auto' })
+  setTimeout(() => { wheelProgrammatic = false }, smooth ? 450 : 60)
 }
 function selectTheme(key, scroll = false) {
   themeName.value = key
@@ -247,14 +251,16 @@ function selectTheme(key, scroll = false) {
   if (scroll) scrollWheelTo(key, true)
 }
 function onWheelScroll() {
+  if (wheelProgrammatic || !wheelUser) return
   clearTimeout(wheelTimer)
   wheelTimer = setTimeout(() => {
+    wheelUser = false
     const el = wheelEl.value
     if (!el) return
     const idx = Math.max(0, Math.min(PRESET_THEMES.length - 1, Math.round(el.scrollTop / 44)))
     selectTheme(PRESET_THEMES[idx].key)
     scrollWheelTo(PRESET_THEMES[idx].key, true)
-  }, 120)
+  }, 140)
 }
 function toggleCustom() {
   themeName.value = themeName.value === 'custom' ? lastPreset.value : 'custom'
@@ -574,7 +580,7 @@ async function runPageNumbers() {
 </script>
 
 <style scoped>
-.tb-tool { display: flex; flex-direction: column; gap: 14px; }
+.tb-tool { display: flex; flex-direction: column; gap: 14px; padding-bottom: 90px; }
 .upload-area {
   border: 2px dashed var(--border); border-radius: 12px; padding: 28px 16px;
   text-align: center; cursor: pointer; background: var(--bg-muted);
@@ -619,7 +625,7 @@ input.short-num { width: 64px; }
 .theme-wheel {
   height: 220px; overflow-y: auto; scroll-snap-type: y mandatory;
   border: 1px solid var(--border); border-radius: 12px; background: var(--bg-muted);
-  scrollbar-width: none; position: relative;
+  scrollbar-width: none; position: relative; overscroll-behavior: contain;
   mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
   -webkit-mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
 }
