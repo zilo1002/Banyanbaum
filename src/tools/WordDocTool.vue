@@ -78,15 +78,28 @@
             </select>
           </label>
         </div>
-        <div class="theme-preview" :style="{ borderColor: '#' + activeTheme.border }">
-          <div :style="{ color: '#' + activeTheme.primary, fontWeight: 700, fontSize: '17px' }">一级标题预览</div>
-          <div :style="{ color: '#' + activeTheme.secondary, fontWeight: 700 }">二级标题预览</div>
-          <div :style="{ color: '#' + activeTheme.text }">正文预览：档案资料整理与归档说明。</div>
-          <div class="preview-table">
-            <span :style="{ background: '#' + activeTheme.headerFill, color: '#' + activeTheme.headerText }">表头</span>
-            <span :style="{ background: '#' + activeTheme.zebra, color: '#' + activeTheme.text }">斑马行</span>
-            <span :style="{ color: '#' + activeTheme.accent }">强调色</span>
-          </div>
+        <div class="theme-preview" :style="{ borderColor: '#' + activeTheme.border, background: '#' + (activeTheme.background || 'FFFFFF') }">
+          <div :style="{ color: '#' + activeTheme.primary, fontWeight: 700, fontFamily: fontStack(activeTheme.headingFont), fontSize: ((activeTheme.h1Size || 32) / 2) + 'pt' }">一级标题预览</div>
+          <div :style="{ color: '#' + activeTheme.secondary, fontWeight: 700, fontFamily: fontStack(activeTheme.headingFont), fontSize: ((activeTheme.h2Size || 28) / 2) + 'pt' }">二级标题预览</div>
+          <div :style="{ color: '#' + activeTheme.text, fontFamily: fontStack(activeTheme.bodyFont), fontSize: ((activeTheme.bodySize || 24) / 2) + 'pt', lineHeight: (activeTheme.line || 320) / 240 }">正文预览：档案资料整理与归档说明。当前字体：标题{{ activeTheme.headingFont }} / 正文{{ activeTheme.bodyFont }}。</div>
+          <table class="preview-mini" :style="{ fontFamily: fontStack(activeTheme.bodyFont) }">
+            <tr>
+              <th :style="{ background: '#' + activeTheme.headerFill, color: '#' + activeTheme.headerText, borderColor: '#' + activeTheme.border }">表头</th>
+              <th :style="{ background: '#' + activeTheme.headerFill, color: '#' + activeTheme.headerText, borderColor: '#' + activeTheme.border }">金额</th>
+            </tr>
+            <tr>
+              <td :style="{ color: '#' + activeTheme.text, borderColor: '#' + activeTheme.border }">普通行</td>
+              <td :style="{ color: '#' + activeTheme.text, borderColor: '#' + activeTheme.border }">12,000</td>
+            </tr>
+            <tr>
+              <td :style="{ background: '#' + activeTheme.zebra, color: '#' + activeTheme.text, borderColor: '#' + activeTheme.border }">斑马行</td>
+              <td :style="{ background: '#' + activeTheme.zebra, color: '#' + activeTheme.text, borderColor: '#' + activeTheme.border }">8,600</td>
+            </tr>
+            <tr>
+              <td :style="{ color: '#' + activeTheme.text, borderColor: '#' + activeTheme.border }">普通行</td>
+              <td :style="{ color: '#' + activeTheme.accent, borderColor: '#' + activeTheme.border }">强调色</td>
+            </tr>
+          </table>
         </div>
         <p class="theme-note">注：各主题不只是颜色不同，标题字号、字体、表头样式等格式也不一样。</p>
         <p class="muted">说明：清洗会抽取文字和表格后按主题重建新 docx，原文档的图片和复杂格式不保留。</p>
@@ -653,7 +666,8 @@ input.short-num { width: 64px; }
   width: 100%; box-sizing: border-box; border: 1px solid; border-radius: 10px;
   padding: 12px; display: flex; flex-direction: column; gap: 6px; background: #fff;
 }
-.preview-table { display: flex; gap: 8px; }
+.preview-mini { border-collapse: collapse; width: 100%; font-size: 13px; }
+.preview-mini th, .preview-mini td { border: 1px solid; padding: 4px 10px; text-align: left; }
 .theme-note { font-size: 12px; color: #C1664A; margin: 0; }
 .preview-table span { padding: 4px 12px; border-radius: 6px; font-size: 13px; }
 .section-card {
